@@ -4,13 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CAM didattico GIP — Simulatore G-code</title>
-    <script type="module" crossorigin src="./assets/index-DUCVwc61.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CSXgkVv6.css">
+    <!-- projection mode before the first paint (projection.ts PROJECTION_KEY); without storage the page starts normal -->
+    <script>
+      try { if (localStorage.getItem('cam-gip:proiezione') === '1') document.documentElement.classList.add('projection'); } catch (e) { /* no storage */ }
+    </script>
+    <script type="module" crossorigin src="./assets/index-QHMMmeBA.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BgoGFRu8.js">
+    <link rel="modulepreload" crossorigin href="./assets/codemirror-vGTH8OLy.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-C5zhFNaI.css">
   </head>
   <body>
     <div class="app">
+      <div id="phone-warning" class="phone-warning" data-testid="phone-warning" role="note" hidden></div>
       <header class="topbar">
-        <h1>CAM didattico GIP — Simulatore G-code</h1>
+        <div class="title-block">
+          <h1>CAM didattico GIP — Simulatore G-code</h1>
+          <div id="project-bar" class="project-bar"></div>
+        </div>
         <div class="controls">
           <div class="field">
             <div class="field-head">
@@ -20,12 +30,21 @@
             <select id="machine"></select>
           </div>
           <div class="field">
-            <label for="example">Esempio</label>
+            <div class="field-head">
+              <label for="example">Esempio</label>
+              <button id="dictionary-toggle" type="button" class="ds-open" aria-expanded="false" aria-controls="dictionary">Dizionario</button>
+            </div>
             <select id="example"></select>
           </div>
-          <button id="simulate" type="button" aria-label="Simula">Simula</button>
+          <div class="field">
+            <div class="field-head">
+              <button id="projection" type="button" class="ds-open projection-toggle" aria-pressed="false" title="Caratteri più grandi, colori a contrasto alto e percorsi più spessi, per il proiettore in aula">Proiezione</button>
+            </div>
+            <button id="simulate" type="button" aria-label="Simula">Simula</button>
+          </div>
         </div>
       </header>
+      <div id="project-notices" class="project-notices" aria-live="polite" hidden></div>
       <div class="layout">
       <main class="workspace">
         <section class="pane editor-pane" aria-label="Programma">
@@ -34,7 +53,10 @@
         <section class="pane plot-pane" aria-label="Backplot">
           <div class="view">
             <div id="plot" class="plot"></div>
-            <button id="show-machine" type="button" class="show-machine" aria-pressed="false">Mostra macchina</button>
+            <div class="view-tools">
+              <button id="show-machine" type="button" class="show-machine" aria-pressed="false">Mostra macchina</button>
+              <div id="views" class="views" role="group" aria-label="Vista"></div>
+            </div>
             <ul class="legend" aria-hidden="true">
               <li><i class="sw rapid"></i>Rapido</li>
               <li><i class="sw feed"></i>Lavoro</li>
@@ -51,12 +73,14 @@
         </section>
         <section id="cycle-time" class="panel" data-testid="cycle-time"></section>
         <section id="job" class="panel job-panel" data-testid="job"></section>
+        <section id="tools" class="panel job-panel tools-panel" data-testid="tools"></section>
       </aside>
       <section class="alarm-pane" aria-label="Allarmi">
         <h2>Allarmi</h2>
         <div id="alarms" data-testid="alarms" class="alarms"></div>
       </section>
       </div>
+      <aside id="dictionary" class="dictionary" data-testid="dictionary" aria-labelledby="dictionary-title" hidden></aside>
       <dialog id="datasheet-card" class="datasheet" data-testid="datasheet"></dialog>
       <footer>© 2026 Dr. Michele Abruzzo · Università di Pisa, DICI · Gestione Integrata della Produzione. Tutti i diritti riservati.</footer>
     </div>
